@@ -13,6 +13,8 @@ python3 sub200.py
 unzip -p stdin.zip | cmp - stdin.zip && echo 'Identical'
 ```
 
+[Walk through all 196 bytes](QUINE.md) to see how a timestamp doubles as instructions and how the checksum works.
+
 The single member has an empty name, which the ZIP specification allows for input from a stream. Use `unzip -p` or Python's `ZipFile.read("")`. Some graphical extractors require a filename. For a named member, try `python3 zip_quine.py` and look at `m.zip` (200 bytes).
 
 ## Build a compact cycle

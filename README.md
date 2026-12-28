@@ -15,7 +15,20 @@ unzip -p stdin.zip | cmp - stdin.zip && echo 'Identical'
 
 The single member has an empty name, which the ZIP specification allows for input from a stream. Use `unzip -p` or Python's `ZipFile.read("")`. Some graphical extractors require a filename. For a named member, try `python3 zip_quine.py` and look at `m.zip` (200 bytes).
 
-## Try a cycle of seven
+## Build a compact cycle
+
+A period of **1,000,003** fits in **5,577 bytes** per ZIP. The compact generator picks one of three layouts. For very large periods, each additional 31,000 bytes supplies 8,906 more queue positions, about **3.48 bytes per bit** in the leading term.
+
+```sh
+python3 compact_orbit.py 7 --full -o seven.zip
+python3 compact_orbit.py 1000003 -o first.zip
+python3 compact_orbit.py 1000003 --state 1000002 -o last.zip
+unzip -p last.zip | cmp - first.zip && echo 'Back at the start'
+```
+
+[How the compact counter works](COMPACT.md) explains the exact period, file sizes, checksum register and practical limits. The original generator below provides a more direct view of the counter bits.
+
+## Explore the original counter
 
 ```sh
 python3 zip_orbit.py 7 -o start.zip
@@ -35,6 +48,7 @@ Open [orbit-lab.html](orbit-lab.html) locally for an interactive, offline versio
 | [sub200.py](sub200.py) | The 196-byte quine and an experimental 199-byte named variant with unusual header fields |
 | [zip_quine.py](zip_quine.py) | Named quines of 200 and 216 bytes |
 | [zip_cycle.py](zip_cycle.py) | Two-cycles as small as 233 bytes per ZIP. Add `--write` to save them |
+| [compact_orbit.py](compact_orbit.py) | The compact generator with direct access to any state. Use `--size` for a byte count |
 | [zip_orbit.py](zip_orbit.py) | A counter for any positive period within ZIP32 limits, with 3,072 bytes per bit plus 5,120 fixed bytes |
 | [verify_orbit.c](verify_orbit.c) | An optional independent full-cycle check using zlib |
 

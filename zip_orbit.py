@@ -504,12 +504,12 @@ def apply(columns, x):
     return result
 
 
-def repeated_cells(count):
+def repeated_cells(count, cell=NEUTRAL):
     """CRC transform for appending count neutral cells, by repeated squaring."""
     # Appending a fixed string maps a running CRC to matrix * CRC XOR bias.
     # This avoids generating a huge file just to find four initial bytes.
-    bias = crc32(NEUTRAL)
-    columns = [crc32(NEUTRAL, 1 << i) ^ bias for i in range(32)]
+    bias = crc32(cell)
+    columns = [crc32(cell, 1 << i) ^ bias for i in range(32)]
     powers = []
     while count:
         if count & 1:

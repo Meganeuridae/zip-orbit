@@ -106,9 +106,9 @@ class ArchiveTests(TestCase):
             (1093, "short"),
             (1094, "packed"),
             (19202, "packed"),
-            (19203, "segmented"),
-            (22970, "segmented"),
-            (22971, "segmented"),
+            (19203, "ternary"),
+            (22970, "ternary"),
+            (22971, "ternary"),
         ]:
             n = at_width(length)
             self.assertEqual(machine.width(n), length)
@@ -125,7 +125,7 @@ class ArchiveTests(TestCase):
             (1000003, 5577),
             (10**100, 12353),
             (2**10000 - 1, 38150),
-            (2**20000 - 3, 152385),
+            (2**20000 - 3, 94042),
         ]:
             self.assertEqual(orbit.size(n), size)
             for t in [0, 1, n - 1, n - 2, n // 2, rng.randrange(n)]:

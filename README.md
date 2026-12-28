@@ -19,7 +19,7 @@ The single member has an empty name, which the ZIP specification allows for inpu
 
 ## Build a compact cycle
 
-A period of **1,000,003** fits in **5,577 bytes** per ZIP. The compact generator picks one of three layouts. For very large periods, each additional 31,000 bytes supplies 8,906 more queue positions, about **3.48 bytes per bit** in the leading term.
+A period of **1,000,003** fits in **5,577 bytes** per ZIP. The compact generator picks one of three layouts. For very large periods, each additional 31,950 bytes supplies 20,322 ternary digits. That works out to **0.992 bytes per bit** in the leading term. A complete 9,647,092-byte example has a period requiring 9,662,909 bits to index.
 
 ```sh
 python3 compact_orbit.py 7 --full -o seven.zip

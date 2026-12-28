@@ -21,12 +21,12 @@ from zip_orbit import TARGET, extract
 SHORT_FIXED = 5203
 PACKED_FIXED = 28162
 PACKED_LIMIT = 19202  # Last possible back-reference at distance 32768.
-FIRST_SIZE = 90385
-FIRST_WIDTH = 5158
-STEP_SIZE = 31000
-STEP_WIDTH = 8906
+FIRST_SIZE = 94042
+STEP_SIZE = 31950
+STEP_WIDTH = 20322
 MAX_SECTIONS = 1 + (0xFFFFFFFE - FIRST_SIZE) // STEP_SIZE
-MAX_WIDTH = FIRST_WIDTH + (MAX_SECTIONS - 1) * STEP_WIDTH
+SECTION_BITS = (3**STEP_WIDTH).bit_length()
+MAX_BITS = MAX_SECTIONS * SECTION_BITS + 36
 
 
 class Layout(NamedTuple):
@@ -43,15 +43,19 @@ def layout(n):
         return Layout("short", w, SHORT_FIXED + 22 * w)
     if w <= PACKED_LIMIT:
         return Layout("packed", w, PACKED_FIXED + w)
-    extra = (w - FIRST_WIDTH + STEP_WIDTH - 1) // STEP_WIDTH
-    if extra >= MAX_SECTIONS:
-        raise ValueError("Period exceeds this generator's ZIP32 capacity")
-    return Layout(
-        "segmented",
-        FIRST_WIDTH + STEP_WIDTH * extra,
-        FIRST_SIZE + STEP_SIZE * extra,
-        extra + 1,
-    )
+    from compact.ternary.counter import valid
+
+    # Even ignoring SET marks, n < 2^36 * 3^(count*STEP_WIDTH).
+    # Start at a safe integer lower bound and test the exact capacity.
+    count = max(1, (n.bit_length() - 36 + SECTION_BITS - 1) // SECTION_BITS)
+    while count <= MAX_SECTIONS:
+        length = count * STEP_WIDTH + 3
+        if valid(n, length):
+            return Layout(
+                "ternary", length, FIRST_SIZE + (count - 1) * STEP_SIZE, count
+            )
+        count += 1
+    raise ValueError("Period exceeds this generator's ZIP32 capacity")
 
 
 def size(n):
@@ -73,9 +77,9 @@ def chunks(n, state=0):
 
         yield packed.archive(n, state)
     else:
-        from compact import segmented
+        from compact import ternary
 
-        yield from segmented.chunks(n, state, plan.sections)
+        yield from ternary.chunks(n, state, plan.sections)
 
 
 def archive(n, state=0):
@@ -103,11 +107,7 @@ def parse_integer(text):
     text = text.replace("_", "")
     if "^" in text:
         base, exponent = map(int, text.split("^"))
-        if (
-            base < 2
-            or exponent < 0
-            or (base.bit_length() - 1) * exponent > MAX_WIDTH + MAX_WIDTH.bit_length()
-        ):
+        if base < 2 or exponent < 0 or (base.bit_length() - 1) * exponent > MAX_BITS:
             raise ValueError("Power outside the supported range")
         return pow(base, exponent)
     return int(text, 16 if text.lower().startswith("0x") else 10)

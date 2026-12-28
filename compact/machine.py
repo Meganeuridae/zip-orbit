@@ -46,7 +46,7 @@ def width(n):
 def locate(n, t, length):
     """Return the pass and the offset in it, without iterating through t states."""
     q, r = divmod(n, length)
-    assert 0 < q <= 1 << (length - 1) and 0 <= r <= q
+    assert 0 < q and 0 <= r <= q
     if r == q:
         return divmod(t, length + 1)
     if t < length:

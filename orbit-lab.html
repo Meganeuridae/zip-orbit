@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>ZIP orbit lab</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#182840;--muted:#56697d;--blue:#174fd6;--line:#d7e0e9;--light:#f0f5fb;--orange:#be511e;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+body{background:#f3f6fa;color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:0}
+main{max-width:996px;margin:auto;padding:32px 32px 42px}
+header,.spread,.actions,.samples,.facts,.titlebar{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+header{justify-content:space-between;margin-bottom:15px}
+.titlebar{gap:10px}
+.brand{color:var(--blue);width:41px;height:41px}
+h1,h2,p{margin:0}
+h1{font-size:30px;letter-spacing:-.92px;line-height:1.15;font-weight:680}
+h2{font-size:20px;letter-spacing:-.45px}
+.local{font-size:13px;color:#365e5b;display:flex;align-items:center;gap:7px}
+.local:before{content:"";width:8px;height:8px;border-radius:50%;background:#1d9778}
+p{color:var(--muted)}
+.lede{margin-bottom:21px}
+.clean{border-radius:20px;background:white;border:1px solid var(--line);box-shadow:0 2px 4px #15284906}
+form{display:grid;grid-template-columns:1fr 1fr auto;align-items:end;gap:12px 16px;padding:18px 23px;margin-bottom:18px}
+label{font-size:14px;font-weight:570}
+input,button{font:inherit}
+input{display:block;width:100%;margin-top:6px;font:16px var(--mono);color:var(--ink);background:#fafbfd;padding:11px 13px;border:1px solid #c4d1de;border-radius:10px;height:44px;min-width:0}
+button{appearance:none;cursor:pointer;white-space:nowrap;display:inline-flex;gap:9px;align-items:center;justify-content:center;color:var(--ink);background:white;border:1px solid #c8d3df;font-weight:600;font-size:14px;border-radius:10px;min-height:44px;padding:0 16px;transition:background .14s,box-shadow .14s}
+button svg{width:18px;height:18px;flex:none}
+button:hover{background:#edf2fa}
+button:disabled{cursor:progress;opacity:.66}
+button:focus-visible,input:focus-visible,.rail:focus-visible{outline:3px solid #79aafa;outline-offset:2px}
+button.primary{background:var(--blue);color:white;border-color:transparent;box-shadow:0 2px 5px #153e9833}
+button.primary:hover{background:#093fbf}
+button.dark{background:#1c2f48;color:white;border:0;padding:0 22px}
+button.dark:hover{background:#0c1a30}
+.samples{grid-column:1/-1;gap:6px 12px;color:var(--muted);font-size:13px}
+button.link{font-weight:560;border:none;background:none;color:var(--blue);min-height:24px;padding:0 1px;line-height:1.4}
+button.link:hover{text-decoration:underline}
+.samples button{font-size:13px}
+.rule{width:1px;height:14px;background:var(--line)}
+#problem{grid-column:1/-1;color:#a43423;font-size:14px}
+#problem:empty{display:none}
+.hero{display:grid;grid-template-columns:30% minmax(0,1fr);gap:26px;align-items:center;padding:30px 28px 26px;}
+.dial{width:100%;max-width:228px;position:relative;justify-self:center;aspect-ratio:1}
+.dial svg{width:100%;height:100%;display:block;overflow:visible}
+.dialface{position:absolute;inset:15% 10%;display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:13px;font-weight:500;color:var(--muted)}
+.dialface strong{font:600 clamp(18px,5vw,46px)/1.3 var(--mono);letter-spacing:-.04em;color:var(--ink)}
+.dialface .mini{font-size:11px}
+.mini{font-weight:620;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.09em}
+#transition{font-size:clamp(21px,3.5vw,30px);letter-spacing:-.9px;line-height:1.3;overflow-wrap:anywhere;margin:3px 0 11px}
+#transition em{font-weight:450;font-style:normal;color:var(--blue);padding:0 2px}
+#detail{max-width:58ch;font-size:15px;min-height:3em}
+.actions{margin:19px 0 15px;gap:8px}
+.facts{padding-top:14px;border-top:1px solid var(--line);font-size:13px;gap:12px 20px;color:var(--muted)}
+.facts strong{color:var(--ink);font-family:var(--mono);letter-spacing:-.02em;font-weight:500}
+#check{display:inline-flex;align-items:center;gap:5px;color:#116454}
+#check svg{width:16px;height:16px;flex-shrink:0}
+#status{margin-top:11px;font-size:13px;color:#365468}
+.board{padding:21px 26px 24px;border-top:1px solid var(--line)}
+.spread{justify-content:space-between}
+#weight{font:13px/1.4 var(--mono);color:var(--muted)}
+.bits{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:15px;padding:16px 0 10px}
+.rowlabel,.cell{display:grid;grid-template-rows:24px 42px 34px;row-gap:5px;align-items:center;white-space:nowrap}
+.rowlabel{font-size:14px;color:var(--muted)}
+.rail{overflow-anchor:none;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;padding-bottom:4px}
+#rack{position:relative;display:flex;width:max-content;gap:6px;align-items:center}
+.cell{min-width:40px;justify-items:center}
+.power{font:12px var(--mono);color:var(--muted)}
+.cell b{font:600 20px var(--mono);border-radius:9px;display:grid;place-items:center;width:100%;height:100%;padding:0 7px;color:var(--ink);background:#edf1f7}
+.cell b.on{background:#dfebff;color:#174dc9}
+.flag{display:flex;justify-content:center;width:100%;align-items:center;position:relative}
+.flag:after{content:"";height:2px;left:0;right:-6px;position:absolute;background:#d5dce7}
+.cell:first-child .flag:after{left:50%}
+.cell:last-child .flag:after{right:50%}
+.flag i{border-radius:50%;width:12px;height:12px;background:white;border:2px solid #b2c1d4;z-index:1}
+.flag.hot i{border:0;background:var(--orange);box-shadow:0 0 0 4px #fbe5d7;width:15px;height:15px}
+.bottom{display:flex;flex-wrap:wrap;gap:5px 15px;align-items:baseline;font-size:14px}
+#signal{color:var(--muted);flex:1 1 370px}
+details{margin:18px 4px 0;color:var(--muted);font-size:14px}
+summary{cursor:pointer;color:var(--ink);font-weight:600}
+details p{margin:10px 0}
+code{font: .95em var(--mono)}
+#exact{overflow-wrap:anywhere;max-height:10em;overflow:auto}
+footer{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted);margin:23px 4px 0}
+@media (max-width:780px){
+  main{padding:24px 18px}
+  .hero{grid-template-columns:26% minmax(0,1fr);padding:22px 18px;gap:20px}
+  .actions button{padding:0 12px}
+  .board{padding:20px}
+  .dialface strong{font-size:32px}
+  .dialface{font-size:12px}
+  .facts{gap:7px 12px}
+}
+@media (max-width:620px){
+  main{padding:18px 12px 32px}
+  h1{font-size:26px}.brand{width:34px;height:34px}
+  .local{display:none}
+  .lede{font-size:15px;margin-bottom:16px}
+  form{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:16px;gap:10px}
+  button.dark{grid-column:1/-1}
+  .samples{gap:4px 10px}
+  .samples .rule{display:none}
+  .samples .help{flex:1 0 100%}
+  .hero{display:block;padding:15px 16px 20px}
+  .dial{width:160px;margin:0 auto 12px}
+  .actions{display:grid;grid-template-columns:1fr 1fr;margin-top:15px}
+  .actions button{padding:0 5px;gap:5px;font-size:13px}
+  #detail{min-height:unset}
+  .board{padding:16px}
+  .bits{column-gap:8px}
+  .rowlabel{font-size:12px}
+  .cell{min-width:34px}
+  #weight{font-size:12px}
+  h2{font-size:18px}
+  .spread{gap:5px}
+  .facts{display:grid;grid-template-columns:auto auto}
+  #check{grid-column:1/-1}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="titlebar">
+  <svg class="brand" viewBox="0 0 44 44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M37.8 16A17 17 0 0 0 5.7 18M38.3 7.3l.1 9.4-9-1.8M6 28a17 17 0 0 0 32.3-2M5.7 36.7l-.2-9.3 9 1.7"/><path d="M20 11h2m0 5h2m-4 5h2m-3 5h6v6h-6Z" stroke-width="2.7"/></svg>
+  <h1>ZIP orbit lab</h1>
+</div>
+<span class="local">Works offline</span>
+</header>
+<p class="lede">Choose how many times you want to unzip before you get the exact same file back.</p>
+<form id="params">
+  <label>Cycle length <i>n</i><input id="n" value="7" autocomplete="off" spellcheck="false" required></label>
+  <label>Starting state<input id="x" value="0" autocomplete="off" spellcheck="false" required></label>
+  <button class="dark" type="submit">Build ZIP</button>
+  <div class="samples">Try
+    <button type="button" class="link" data-n="7">7</button>
+    <button type="button" class="link" data-n="37">37</button>
+    <button type="button" class="link" data-n="1000003">1,000,003</button>
+    <button type="button" class="link" data-n="10^100">10¹⁰⁰</button>
+    <span class="rule"></span>
+    <span class="help">States start at 0. Powers like <code>2^128</code> work too.</span>
+  </div>
+  <p role="alert" id="problem"></p>
+</form>
+<section class="clean">
+ <div class="hero">
+  <div class="dial">
+    <svg viewBox="0 0 210 210" id="ring" aria-hidden="true"></svg>
+    <div class="dialface"><span class="mini">State</span><strong id="current"></strong><span id="count"></span></div>
+  </div>
+  <div>
+    <div class="mini">Next extraction</div>
+    <h2 id="transition"></h2>
+    <p id="detail"></p>
+    <div class="actions">
+      <button type="button" class="primary" id="step">Unzip once<svg viewBox="0 0 20 20" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2" fill="none" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></button>
+      <button type="button" id="last">Last state</button>
+      <button type="button" id="zero">State 0</button>
+      <button type="button" id="save"><svg viewBox="0 0 20 20" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" fill="none" aria-hidden="true"><path d="M10 2v11m-5-5 5 5 5-5M3 13v4h14v-4"/></svg>Save ZIP</button>
+    </div>
+    <div class="facts">
+      <span>Size <strong id="size"></strong></span>
+      <span>Inside <strong>go.zip</strong></span>
+      <span id="check"><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="8"/><path d="m6 10 3 3 5-6"/></svg>CRC-32 <strong>12345678</strong></span>
+    </div>
+    <div id="status" role="status"></div>
+  </div>
+ </div>
+ <div class="board">
+  <div class="spread"><h2>Inside the counter</h2><span id="weight"></span></div>
+  <div class="bits">
+    <div class="rowlabel" aria-hidden="true"><span>Bit value</span><span>Counter</span><span>Reset signal</span></div>
+    <div class="rail" tabindex="0" aria-label="Binary counter and reset signal"><div id="rack"></div></div>
+  </div>
+  <div class="bottom"><span id="signal"></span><button type="button" class="link" id="near">Jump to the reset signal</button></div>
+ </div>
+</section>
+<details>
+ <summary>How it works and exact state</summary>
+ <p id="exact"></p><p>The complete binary counter is <code id="raw" style="overflow-wrap:anywhere"></code>.</p>
+ <p>Each counter bit costs 3 KiB. The ZIP header and ending cost 5 KiB together. A million states need 20 bits, so each file takes 65 KiB.</p>
+ <p>The ZIP carries two kinds of bits. The counter normally goes up by one. The reset signal travels one slot to the right at each extraction. It reaches the last slot exactly when the counter needs to go back to zero.</p>
+ <p>The two values of a bit are 17-byte sequences that have the same CRC-32. Each makes a DEFLATE instruction look back a different distance. That choice lets the ZIP copy the correct instruction into the next file. The checksum is valid even as the bytes change.</p>
+ <p><b>Unzip once</b> decompresses the actual bytes in memory and checks their CRC. The jump buttons build a state directly. <b>Save ZIP</b> saves the current file. You can open it with an ordinary ZIP reader. Extract each step to a fresh folder since every inside file is called <code>go.zip</code>.</p>
+</details>
+<footer><span>ZIP32 · DEFLATE</span><span>Everything runs in this browser. No files leave your device.</span></footer>
+</main>
+<script>
+'use strict';
+/* This is the 8192-byte period-two ZIP from zip_orbit.py, used as a template.
+   No other archive or precomputed sequence of states is stored here. */
+const pattern=Uint8Array.from(atob('UEsDBBQAAAAIAAAAIQB4VjQStg8AAAAgAAAGANwPZ28uemlwUk/YD8XNsoIauPY/RtQhtf8xohVb+x8jjBHtf4zgR23/Y6QaRPsfI8aR2v8YqQHR/sdIKEjtf4xEhGj/YyQTjPY/AAAA//8abS+NtpeGU3tplBglhhPBlIrR3qCg/Y/RdmFKxaixmVIxKnGmVIzWJVMqRqtktP2Pt/0PAAAA///CiCEAVAAA///4AAD//ygAAP//wtr+BwAAAP//woghAFQAAP//+AAA//8oAAD//2JKxWg3MqVhNCWZ0gAAAAD//8KIIQBUAAD///gAAP//KAAA//9iSgMAAAD//8KIIQBUAAD///gAAP//KAAA//8abf+T2v4HAAAA///CiCEAVAAA///4AAD//ygAAP//YkoDAAAA///CiCEAVAAA///4AAD//ygAAP//Irb9DwAAAP//woghAFQAAP//+AAA//8oAAD//2JKAwAAAP//woghAFQAAP//+AAA//8oAAD//8La/gcAAAD//8KIIQBUAAD///gAAP//KAAA//9iSgMAAAD//8KIIQBUAAD///gAAP//KAAA//8irv0PEAAAAP//AggAAAD//wBPArD9wnDkaJoZ3GkGHG+jxCgxTAhwGThaqY1WalSs1AaoSgVXqUypGGU4E4cCpIpCEEyp7g0MN2CSTDhVYZpFRSFs2RGbKwapEBUJbNFBzbBPI1sI013EaaRxbGBxFzZV9HcXFQOHbLPI1di07T8jmhBAAAEEAAAA//8AAAD//8KIIQBUAAD///gAAP//KAAA//8auPY/RtQhtf8xohVb+x8jjBHtf4zgR23/Y6QaRPsfI8aR2v8YqQHR/sdIKEjtf4xEhGj/YyQTjPY/AAAA//8abS+NtpeGU3tplBglhhPBlIrR3qCg/Y/RdmFKxaixmVIxKnGmVIzWJVMqRqtktP2Pt/0PAAAA///CiCEAVAAA///4AAD//ygAAP//wtr+BwAAAP//woghAFQAAP//+AAA//8oAAD//2JKxWg3MqVhNCWZ0gAAAAD//8KIIQBUAAD///gAAP//KAAA//9iSgMAAAD//8KIIQBUAAD///gAAP//KAAA//8abf+T2v4HAAAA///CiCEAVAAA///4AAD//ygAAP//YkoDAAAA///CiCEAVAAA///4AAD//ygAAP//Irb9DwAAAP//woghAFQAAP//+AAA//8oAAD//2JKAwAAAP//woghAFQAAP//+AAA//8oAAD//8La/gcAAAD//8KIIQBUAAD///gAAP//KAAA//9iSgMAAAD//8KIIQBUAAD///gAAP//KAAA//8irv0PEAAAAP//AggAAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wBPArD9UEsDBBQAAAAIAAAAIQB4VjQStg8AAAAgAAAGANwPZ28uemlwUk/YD8XNsoIauPY/RtQhtf8xohVb+x8jjBHtf4zgR23/Y6QaRPsfI8aR2v8YqQHR/sdIKEjtf4xEhGj/YyQTjPY/AAAA//8abS+NtpeGU3tplBglhhPBlIrR3qCg/Y/RdmFKxaixmVIxKnGmVIzWJVMqRqtktP2Pt/0PAAAA///CiCEAVAAA///4AAD//ygAAP//wtr+BwAAAP//woghAFQAAP//+AAA//8oAAD//2JKxWg3MqVhNCWZ0gAAAAD//8KIIQBUAAD///gAAP//KAAA//9iSgMAAAD//8KIIQBUAAD///gAAP//KAAA//8abf+T2v4HAAAA///CiCEAVAAA///4AAD//ygAAP//YkoDAAAA///CiCEAVAAA///4AAD//ygAAP//Irb9DwAAAP//woghAFQAAP//+AAA//8oAAD//2JKAwAAAP//woghAFQAAP//+AAA//8oAAD//8La/gcAAAD//8KIIQBUAAD///gAAP//KAAA//9iSgMAAAD//8KIIQBUAAD///gAAP//KAAA//8irv0PEAAAAP//AggAAAD//wBPArD9wnDkaJoZ3GkGHG+jxCgxTAhwGThaqY1WalSs1AaoSgVXqUypGGU4E4cCpIpCEEyp7g0MN2CSTDhVYZpFRSFs2RGbKwapEBUJbNFBzbBPI1sI013EaaRxbGBxFzZV9HcXFQOHbLPI1di07T8jmhBAAAEEAAAA//8AAAD//8KIwnDkaJoZ3GkGHG+jxCgxTAhwGThaqY1WalSs1AaoSgVXqUypGGU4E4cCpIpCEEyp7g0MN2CSTDhVYZpFRSFs2RGbKwapEBUJbNFBzbBPI1sI013EaaRxbGBxFzZV9HcXFQOHbLPI1di07T8jmhBAAAEEAAAA//8AAAD//wJlIQBUAAD///gAAP//KAAA//8CCCAAAAAA//8AAAD//wAAAP//AmVHgADYAAD//wIIIAACAAD//wIIIAAAAAD//wAAAP//AAAA//8CZSEAVAAA///4AAD//ygAAP//AmUhAFQAAP//+AAA//8oAAD//wJlIQBUAAD///gAAP//KAAA//8CZSEAVAAA///4AAD//ygAAP//AmUhAFQAAP//+AAA//8oAAD//wAAAP//AAAA//8AAAD//wAAAP//AgggAAAAAP//AAAA//8AAAD//wIIIAAAAAD//wAAAP//AAAA//8CCCAAAAAA//8AAAD//wAAAP//AgggAAAAAP//AAAA//8AAAD//wIIIAAAAAD//wAAAP//AAAA//8CCCAAAAAA//8AAAD//wAAAP//AgggAAAAAP//AAAA//8AAAD//wIIIAAAAAD//wAAAP//AAAA//8CCCAAAAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AmVHgADYAAD//wIIIAACAAD//wJlIQBUAAD///gAAP//KAAA//8CZSEAVAAA///4AAD//ygAAP//AmUhAFQAAP//+AAA//8oAAD//wJlIQBUAAD///gAAP//KAAA//8CZiEAVAAA///4AAD//ygAAP//AmYhAFQAAP//+AAA//8oAAD//wJmIQBUAAD///gAAP//KAAA//8CZkeAANgAAP//AgggAAIAAP//AmYhAFQAAP//+AAA//8oAAD//wJmIQBUAAD///gAAP//KAAA//8CCCAAAAAA//8AAAD//wAAAP//AgggAAAAAP//AAAA//8AAAD//wIIIAAAAAD//wAAAP//AAAA//8CCCAAAAAA//8AAAD//wAAAP//AgggAAAAAP//AAAA//8AAAD//wJmR4AA2AAA//8CCCAAAgAA//8CCCAAAAAA//8AAAD//wAAAP//AmYhAFQAAP//+AAA//8oAAD//wIIIAAAAAD//wAAAP//AAAA//8CCCAAAAAA//8AAAD//wAAAP//AgggAAAAAP//AAAA//8AAAD//wIIIAAAAAD//wAAAP//AAAA//8CCCAAAAAA//8AAAD//wAAAP//AmYhAFQAAP//+AAA//8oAAD//wJmIQBUAAD///gAAP//KAAA//8CCCAAAAAA//8AAAD//wAAAP//AgggAAAAAP//AAAA//8AAAD//wJmIQBUAAD///gAAP//KAAA//8CZiEAVAAA///4AAD//ygAAP//AgggAAAAAP//AAAA//8AAAD//wJmIQBUAAD///gAAP//KAAA//8CZiEAVAAA///4AAD//ygAAP//AgggAAAAAP//AAAA//8AAAD//4K2/wEAAAD//wAAAP//AAAA//8CCCAAAAAA//8AAAD//wAAAP//AgggAAAAAP//AAAA//8AAAD//wIIIAAAAAD//wAAAP//AAAA//8CCCAAAAAA//8AAAD//wAAAP//AgggAAAAAP//AAAA//8AAAD//8KIIQBUAAD///gAAP//KAAA//8auPY/RtQhtf8xohVb+x8jjBHtf4zgR23/Y6QaRPsfI8aR2v8YqQHR/sdIKEjtf4xEhGj/YyQTjPY/AAAA//8abS+NtpeGU3tplBglhhPBlIrR3qCg/Y/RdmFKxaixmVIxKnGmVIzWJVMqRqtktP2Pt/0PAAAA///CiCEAVAAA///4AAD//ygAAP//wtr+BwAAAP//woghAFQAAP//+AAA//8oAAD//2JKxWg3MqVhNCWZ0gAAAAD//8KIIQBUAAD///gAAP//KAAA//9iSgMAAAD//8KIIQBUAAD///gAAP//KAAA//8abf+T2v4HAAAA///CiCEAVAAA///4AAD//ygAAP//YkoDAAAA///CiCEAVAAA///4AAD//ygAAP//Irb9DwAAAP//woghAFQAAP//+AAA//8oAAD//2JKAwAAAP//woghAFQAAP//+AAA//8oAAD//8La/gcAAAD//8KIIQBUAAD///gAAP//KAAA//9iSgMAAAD//8KIIQBUAAD///gAAP//KAAA//8irv0PEAAAAP//AggAAAD//wBPArD9UEsDBBQAAAAIAAAAIQB4VjQStg8AAAAgAAAGANwPZ28uemlwUk/YD8XNsoIauPY/RtQhtf8xohVb+x8jjBHtf4zgR23/Y6QaRPsfI8aR2v8YqQHR/sdIKEjtf4xEhGj/YyQTjPY/AAAA//8abS+NtpeGU3tplBglhhPBlIrR3qCg/Y/RdmFKxaixmVIxKnGmVIzWJVMqRqtktP2Pt/0PAAAA///CiCEAVAAA///4AAD//ygAAP//wtr+BwAAAP//woghAFQAAP//+AAA//8oAAD//2JKxWg3MqVhNCWZ0gAAAAD//8KIIQBUAAD///gAAP//KAAA//9iSgMAAAD//8KIIQBUAAD///gAAP//KAAA//8abf+T2v4HAAAA///CiCEAVAAA///4AAD//ygAAP//YkoDAAAA///CiCEAVAAA///4AAD//ygAAP//Irb9DwAAAP//woghAFQAAP//+AAA//8oAAD//2JKAwAAAP//woghAFQAAP//+AAA//8oAAD//8La/gcAAAD//8KIIQBUAAD///gAAP//KAAA//9iSgMAAAD//8KIIQBUAAD///gAAP//KAAA//8irv0PEAAAAP//AggAAAD//wBPArD9wnDkaJoZ3GkGHG+jxCgxTAhwGThaqY1WalSs1AaoSgVXqUypGGU4E4cCpIpCEEyp7g0MN2CSTDhVYZpFRSFs2RGbKwapEBUJbNFBzbBPI1sI013EaaRxbGBxFzZV9HcXFQOHbLPI1di07T8jmhBAAAEEAAAA//8AAAD//8KIwnDkaJoZ3GkGHG+jxCgxTAhwGThaqY1WalSs1AaoSgVXqUypGGU4E4cCpIpCEEyp7g0MN2CSTDhVYZpFRSFs2RGbKwapEBUJbNFBzbBPI1sI013EaaRxbGBxFzZV9HcXFQOHbLPI1di07T8jmhBAAAEEAAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wJlIQBUAAD///gAAP//KAAA//8CCCAAAAAA//8AAAD//wAAAP//AmVHgADYAAD//wIIIAACAAD//wIIIAAAAAD//wAAAP//AAAA//8CZSEAVAAA///4AAD//ygAAP//AmUhAFQAAP//+AAA//8oAAD//wJlIQBUAAD///gAAP//KAAA//8CZSEAVAAA///4AAD//ygAAP//AmUhAFQAAP//+AAA//8oAAD//wAAAP//AAAA//8AAAD//wAAAP//AgggAAAAAP//AAAA//8AAAD//wIIIAAAAAD//wAAAP//AAAA//8CCCAAAAAA//8AAAD//wAAAP//AgggAAAAAP//AAAA//8AAAD//wIIIAAAAAD//wAAAP//AAAA//8CCCAAAAAA//8AAAD//wAAAP//AgggAAAAAP//AAAA//8AAAD//wIIIAAAAAD//wAAAP//AAAA//8CCCAAAAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AAAA//8AAAD//wAAAP//AmVHgADYAAD//wIIIAACAAD//wJlR4AA2AAA//8CCCAAAgAA//8CZSEAVAAA///4AAD//ygAAP//AmUhAFQAAP//+AAA//8oAAD//wJlIQBUAAD///gAAP//KAAA//8CZiEAVAAA///4AAD//ygAAP//AmYhAFQAAP//+AAA//8oAAD//wJmIQBUAAD///gAAP//KAAA//8CZkeAANgAAP//AgggAAIAAP//AmYhAFQAAP//+AAA//8oAAD//wJmIQBUAAD///gAAP//KAAA//8CCCAAAAAA//8AAAD//wAAAP//AgggAAAAAP//AAAA//8AAAD//wIIIAAAAAD//wAAAP//AAAA//8CCCAAAAAA//8AAAD//wAAAP//AgggAAAAAP//AAAA//8AAAD//wJmR4AA2AAA//8CCCAAAgAA//8CCCAAAAAA//8AAAD//wAAAP//AmYhAFQAAP//+AAA//8oAAD//wIIIAAAAAD//wAAAP//AAAA//8CCCAAAAAA//8AAAD//wAAAP//AgggAAAAAP//AAAA//8AAAD//wIIIAAAAAD//wAAAP//AAAA//8CCCAAAAAA//8AAAD//wAAAP//AmYhAFQAAP//+AAA//8oAAD//wJmR4AA2AAA//8CCCAAAgAA//8CCCAAAAAA//8AAAD//wAAAP//AgggAAAAAP//AAAA//8AAAD//wJmIQBUAAD///gAAP//KAAA//8CZiEAVAAA///4AAD//ygAAP//AgggAAAAAP//AAAA//8AAAD//wJmIQBUAAD///gAAP//KAAA//8CZkeAANgAAP//AgggAAIAAP//AgggAAAAAP//AAAA//8AAAD//4K2/wEAAAD//wAAAP//AAAA//8CCCAAAAAA//8AAAD//wAAAP//AgggAAAAAP//AAAA//8AAAD//wIIIAAAAAD//wAAAP//AAAA//8CCCAAAAAA//8AAAD//wAAAP//AgggAAAAAP//AAAA//8AAAD//8KIR4AA2AAA//8CCCAAAgAA//8auPY/RtQhtf8xohVb+x8jjBHtf4zgR23/Y6QaRPsfI8aR2v8YqQHR/sdIKEjtf4xEhGj/YyQTjPY/AAAA//8abS+NtpeGU3tplBglhhPBlIrR3qCg/Y/RdmFKxaixmVIxKnGmVIzWJVMqRqtktP2Pt/0PAAAA///CiCEAVAAA///4AAD//ygAAP//wtr+BwAAAP//woghAFQAAP//+AAA//8oAAD//2JKxWg3MqVhNCWZ0gAAAAD//8KIR4AA2AAA//8CCCAAAgAA//9iSgMAAAD//8KIR4AA2AAA//8CCCAAAgAA//8abf+T2v4HAAAA///CiCEAVAAA///4AAD//ygAAP//YkoDAAAA///CiCEAVAAA///4AAD//ygAAP//Irb9DwAAAP//woghAFQAAP//+AAA//8oAAD//2JKAwAAAP//woghAFQAAP//+AAA//8oAAD//8La/gcAAAD//8KIIQBUAAD///gAAP//KAAA//9iSgMAAAD//8KIR4AA2AAA//8CCCAAAgAA//8irv0PEAAAAP//AggAAAD//6J5+x8jcAau/Y8RdUjtf4xoxdb+xwhjRPsfI/hR2/8YqQbR/seIcaT2P0ZqQLT/MRIKUvsfIxEh2v8YyQSj/Q8AAAD//wBKALX/onn7HyNwBq79jxF1SO1/jGjF1v7HCGNE+x8j+FHb/xipBtH+x4hxpPY/RmpAtP8xEgpS+x8jESHa/xjJBKP9DwAAAP//AEoAtf+inkkAAAAA//8AAAD//wAAAP//AAAA//8CCCAAAAAA//8AAAD//wAAAP//AAAA//8CCCAAAAAA//8AAAD//wAAAP//AAAA//8CCCAAAAAA//8AAAD//wAAAP//AGAAn/+inkkAAAAA//8AAAD//wAAAP//AAAA//8CCCAAAAAA//8AAAD//wAAAP//AAAA//8CCCAAAAAA//8AAAD//wAAAP//AAAA//8CCCAAAAAA//8AAAD//wAAAP//AGAAn/8i1XwAAAAA//8AAAD//wAAAP//AAAA//8CCCAAAAAA//8AAAD//wAAAP//AGAAn/8CCCAAAAAA//8AAAD//wAAAP//AAAA//8CCCAAAAAA//8AAAD//wAAAP//AGAAn/8i1XwAAAAA//8AAAD//wAAAP//AAAA//8CCCAAAAAA//8AAAD//wAAAP//AGAAn/8i1XwAAAAA//8AAAD//wAAAP//AAAA//8CCCAAAAAA//8AAAD//wAAAP//AGAAn/8i1XwAAAAA//8AAAD//wAAAP//AAAA//8CCCAAAAAA//8AAAD//wAAAP//AGAAn/8i1XwAAAAA//8AAAD//wAAAP//AAAA//8CCCAAAAAA//8AAAD//wAAAP//AGAAn/+itXoAAAAA//8AAAD//wAAAP//AAAA//8CCCAAAAAA//8AAAD//wAAAP//ADAAz/+itXoAAAAA//8AAAD//wAAAP//AAAA//8CCCAAAAAA//8AAAD//wAAAP//ADAAz/+itXoAAAAA//8AAAD//wAAAP//AAAA//8CCCAAAAAA//8AAAD//wAAAP//ADAAz/8iVT0AAAD//wIAAAD//wAAAP//AAAA//8CCCAAAAAA//8AAAD//wAAAP//AE4Asf8iVT0AAAD//wIAAAD//wAAAP//AAAA//8CCCAAAAAA//8AAAD//wAAAP//AE4Asf+jrmkAUEsBAhQAFAAAAAgAAAAhAHhWNBK2DwAAACAAAAYAAAAAAAAAAAAAAAAAAAAAAGdvLnppcFBLBQYAAAAAAQABADQAAAC2HwAAAACjrmkAUEsBAhQAFAAAAAgAAAAhAHhWNBK2DwAAACAAAAYAAAAAAAAAAAAAAAAAAAAAAGdvLnppcFBLBQYAAAAAAQABADQAAAC2HwAAAAA='),ch=>ch.charCodeAt(0));
+const K0=4096, STRIDE=3072, END=1024, CRC=0x12345678;
+const bits=['2100540000fffff80000ffff280000ffff','478000d80000ffff02082000020000ffff']
+  .map(s=>Uint8Array.from(s.match(/../g), v=>parseInt(v,16)));
+const table=Uint32Array.from({length:256},(_,i)=>{
+  for(let j=0;j<8;j++) i=(i>>>1)^((i&1)?0xedb88320:0);
+  return i>>>0;
+});
+function crc32(a) {
+  let x=0xffffffff;
+  for(let i=0;i<a.length;i++) x=table[(x^a[i])&255]^(x>>>8);
+  return (x^0xffffffff)>>>0;
+}
+const recordAt=[0,1749,4101];
+function put32(array,i,v){
+  array[i]=v;array[i+1]=v>>>8;array[i+2]=v>>>16;array[i+3]=v>>>24;
+}
+function setPatch(a,v){for(const p of recordAt) put32(a,p+40,v)}
+function linear(cols,x){
+  let v=0;
+  while(x) {
+    const bit=31-Math.clz32(x);
+    v^=cols[bit]; x^=(1<<bit);
+  }
+  return v>>>0;
+}
+function patchColumns(count){
+  // CRC differences after the first cell advance by one linear map per byte.
+  const input=pattern.slice(); setPatch(input,0);
+  const initial=crc32(input);
+  let cols=Uint32Array.from({length:32},(_,i)=>{
+    setPatch(input,1<<i); return crc32(input)^initial;
+  });
+  let advance=Uint32Array.from({length:32},(_,i)=>{
+    const x=(1<<i)>>>0; return (x>>>8)^table[x&255];
+  });
+  while(count>0){
+    if(count%2)cols=cols.map(v=>linear(advance,v));
+    advance=advance.map(v=>linear(advance,v));
+    count=Math.floor(count/2);
+  }
+  return cols;
+}
+function correct(a,k){
+  setPatch(a,0);
+  let diff=crc32(a)^CRC,solution=0;
+  const basis=[],cols=patchColumns((k-1)*STRIDE);
+  cols.forEach((d,i)=>{
+    let mask=1<<i;
+    while(d){
+      const bit=31-Math.clz32(d);
+      if(!basis[bit]){basis[bit]=[d,mask];break}
+      d^=basis[bit][0];mask^=basis[bit][1];
+    }
+  });
+  while(diff){
+    const bit=31-Math.clz32(diff);
+    diff^=basis[bit][0];solution^=basis[bit][1];
+  }
+  setPatch(a,solution);
+}
+function bitWidth(n){return (n-1n).toString(2).length}
+function make(n,x){
+  if(n<1n||x<0n||x>=n)throw Error('Choose a positive period with a starting state between 0 and n − 1.');
+  const k=bitWidth(n);
+  if(k>1398099)throw Error('This period exceeds the ZIP32 length limit.');
+  const len=K0+STRIDE*k+END;
+  const a=new Uint8Array(len);
+  a.set(pattern.subarray(0,K0));
+  a.set(pattern.subarray(pattern.length-END),len-END);
+  const previous=(x+n-1n)%n;
+  const marker=n-1n-x;
+  const q=(n-BigInt(k)-1n+n)%n;
+  const oldBits=previous.toString(2).padStart(k,'0');
+  const target=q.toString(2).padStart(k,'0');
+  let signal=Number(x!==0n), run=0, carry=0, low=0, diff=0;
+  a.set(bits[signal],3663);
+  const mold=pattern.subarray(K0,K0+STRIDE);
+  for(let i=0;i<k;i++){
+    const p=K0+STRIDE*i;
+    a.set(mold,p);
+    if(i)a.set(mold.subarray(720,1440),p);
+    const first=Number(i===0), m=Number(target[k-1-i]), old=Number(oldBits[k-1-i]);
+    const put=(j,v)=>a.set(bits[v],p+2542-19*j+2);
+    put(58,diff);put(54,diff);put(53,signal);put(52,signal);put(51,run);put(50,carry);
+    put(31,low);put(30,low);
+    const ifOne=m?diff:1, ifZero=m?1:diff;
+    put(34,ifOne);put(32,ifZero);
+    if(first)run=carry=signal;
+    put(29,run);put(28,carry);put(11,m);
+    diff=old?ifOne:ifZero;
+    const y=old?low:carry;
+    low=old?low:run;carry=old?carry:0;
+    put(10,diff);put(7,low);put(6,y);put(4,carry);put(3,first);
+    signal=Number(BigInt(i)!==marker);
+    a.set(bits[signal],p+2639);
+    for(const f of [122,150,245])a.set(bits[m],p+2656+f);
+    for(const f of [187,214,382])a.set(bits[first],p+2656+f);
+    for(const f of [272,300,327,355])a.set(bits[y],p+2656+f);
+  }
+  for(const pos of recordAt){
+    put32(a,pos+18,len-K0-74);put32(a,pos+22,len);
+  }
+  for(const pos of [len-152,len-74]){
+    put32(a,pos+20,len-K0-74);put32(a,pos+24,len);put32(a,pos+68,len-74);
+  }
+  correct(a,k);
+  if(crc32(a)!==CRC)throw Error('The ZIP checksum could not be verified.');
+  return a;
+}
+function readWires(a){
+  let counter='',signal=-1,k=(a.length-K0-END)/STRIDE;
+  for(let i=k-1;i>=0;i--){
+    const p=K0+STRIDE*i;
+    counter+=a[p+2983]===33?'0':'1';
+    if(a[p+2639]===33) signal=i;
+  }
+  return {counter,signal,value:BigInt('0b'+counter),k};
+}
+// This small reader covers exactly the stored and fixed-Huffman blocks in
+// the generated archives, for browsers without native raw DEFLATE.
+function readFixed(data,length){
+  let pointer=0,out=0;
+  const dst=new Uint8Array(length);
+  function read(n,huff=false){
+    let v=0,shift=0;
+    while(n--){
+      if(pointer>=8*data.length)throw Error('Truncated DEFLATE stream.');
+      const b=(data[Math.floor(pointer/8)]>>(pointer&7))&1;
+      if(huff)v=(v<<1)|b;
+      else v|=b<<shift++;
+      pointer++;
+    }
+    return v;
+  }
+  const L=[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258];
+  const D=[1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577];
+  for(let last=0;!last;){
+    last=read(1);
+    const type=read(2);
+    if(type===0){
+      pointer=Math.ceil(pointer/8)*8;
+      const n=read(16);
+      if((read(16)^n)!==65535)throw Error('Invalid stored block.');
+      const start=pointer/8;
+      dst.set(data.subarray(start,start+n),out);
+      out+=n;pointer+=8*n;
+    }else if(type===1){
+      for(;;){
+        let s=read(7,true);
+        if(s<24)s+=256;
+        else {
+          s=(s<<1)|read(1);
+          if(s<192)s-=48;
+          else if(s<200)s+=88;
+          else s=(s<<1|read(1))-256;
+        }
+        if(s===256)break;
+        if(s<256)dst[out++]=s;
+        else{
+          const l=s-257;
+          const n=L[l]+read(l===28?0:Math.max(0,(l>>2)-1));
+          const j=read(5,true);
+          const d=D[j]+read(Math.max(0,(j>>1)-1));
+          if(!n||!d||d>out||out+n>length)throw Error('Invalid copy.');
+          for(let i=0;i<n;i++,out++)dst[out]=dst[out-d];
+        }
+      }
+    }else throw Error('Unexpected DEFLATE block type.');
+  }
+  if(out!==length||Math.ceil(pointer/8)!==data.length)throw Error('Unexpected output size.');
+  return dst;
+}
+async function unzip(a){
+  const raw=a.subarray(K0,a.length-74);
+  let zip, inflater;
+  try {inflater=new DecompressionStream('deflate-raw')} catch(e) {}
+  if(inflater){
+    const stream=new Blob([raw]).stream().pipeThrough(inflater);
+    zip=new Uint8Array(await new Response(stream).arrayBuffer());
+  }else zip=readFixed(raw,a.length);
+  const view=new DataView(a.buffer,a.byteOffset,a.byteLength);
+  const sum=crc32(zip);
+  if(zip.length!==a.length||view.getUint32(14,true)!==sum||view.getUint32(a.length-58,true)!==sum)
+    throw Error('The extracted ZIP failed its checksum or length check.');
+  return zip;
+}
+
+const el=id=>document.getElementById(id);
+let n=7n,x=0n,zip,initial,position,steps=0n,working=false;
+function parseNumber(raw){
+  const s=raw.trim().replace(/[,_ ]/g,'');
+  if(/^\d+$/.test(s))return BigInt(s);
+  if(/^\d+\^\d+$/.test(s)){
+    const [base,exp]=s.split('^').map(BigInt);
+    if(base<2n||exp*BigInt(bitWidth(base)-1)>1398099n||exp>1398099n)
+      throw Error('That power is outside the supported range.');
+    return base**exp;
+  }
+  throw Error('Use whole numbers, or enter a power such as 10^100.');
+}
+function short(v,digits=11){
+  const s=String(v);
+  if(s.length<=digits)return v.toLocaleString('en-US');
+  if(/^10+$/.test(s))return '10^'+(s.length-1);
+  if(/^9+$/.test(s))return '10^'+s.length+'−1';
+  return s.slice(0,3)+'…'+s.slice(-3);
+}
+function fmt(v){return v.toLocaleString('en-US')}
+function ring(){
+  const frac=Number((x*100000000n)/n)/100000000;
+  const count=n<=80n?Number(n):60;
+  let s='<circle cx="105" cy="105" r="84" fill="#f7faff" stroke="#e0e8f4" stroke-width="10"/>';
+  s+='<circle cx="105" cy="105" r="84" fill="none" stroke="#174fd6" stroke-width="10" transform="rotate(-90 105 105)" pathLength="1" stroke-dasharray="'+frac+' 1"/>';
+  function dot(f,r){return [105+r*Math.sin(Math.PI*2*f),105-r*Math.cos(Math.PI*2*f)]}
+  for(let i=0;i<count;i++){
+    const f=i/count, [px,py]=dot(f,84);
+    if(count<=24)s+='<circle cx="'+px+'" cy="'+py+'" r="2.6" fill="'+(f<frac?'#ffffff':'#899dbb')+'"/>';
+    const a=dot(f,93),b=dot(f,((count<30||i%5===0)?99:96));
+    s+='<path d="M'+a.join(' ')+' L'+b.join(' ')+'" stroke="#8da2bf" stroke-width="1.1"/>';
+  }
+  const [px,py]=dot(frac,84);
+  s+='<circle cx="'+px+'" cy="'+py+'" r="8" fill="#174fd6" stroke="#fff" stroke-width="3"/>';
+  el('ring').innerHTML=s;
+}
+function show(message){
+  const {counter,signal,k,value}=readWires(zip);
+  if(value!==x)throw Error('The counter and expected state disagree.');
+  const next=(x+1n)%n;
+  el('current').textContent=short(x,6);
+  el('current').style.fontSize=short(x,6).length>7?'16px':short(x,6).length>5?'20px':short(x,6).length>3?'25px':'';
+  el('count').textContent=short(n,7)+' state'+(n===1n?'':'s');
+  el('transition').innerHTML=short(x)+' <em>→</em> '+short(next);
+  el('detail').textContent=n===1n?'This is an ordinary quine. Each extraction produces the exact same bytes.':
+    next===0n?'This is the last state. The next extraction resets the counter and recreates state 0 byte for byte.':
+    'Extracting go.zip advances the counter by one. After '+short(n-x)+' more extractions, the counter returns to zero.';
+  el('size').textContent=fmt(zip.length/1024)+' KiB';
+  el('status').textContent=message;
+  el('weight').textContent='5 KiB + '+fmt(k)+' × 3 KiB';
+  el('exact').textContent='State '+fmt(x)+' in a period of '+fmt(n)+'. The next state is '+fmt(next)+'. This archive is '+fmt(zip.length)+' bytes.';
+  el('x').value=x.toString();
+  if(n!==parseOrNull(el('n').value))el('n').value=n.toString();
+  ring();
+  el('raw').textContent=counter;
+  displayBits({k,counter,signal});
+}
+function displayBits({k,counter,signal}){
+  const rack=el('rack'),rail=rack.parentElement;
+  // Keep the moving reset signal visible even on a narrow screen.
+  const width=Math.max(innerWidth<=620?34:40, (String(k-1).length+2)*8);
+  const visible=Math.max(1,Math.min(k,Math.floor((rail.clientWidth+6)/(width+6))));
+  const startBit=Math.max(0,Math.min(k-visible,signal-Math.floor(visible/2)));
+  const high=startBit+visible;
+  const html=[];
+  for(let j=high-1;j>=startBit;j--){
+    const bit=counter[k-1-j];
+    const power=j<=9?String(2**j):'2^'+j;
+    html.push('<div class="cell" aria-label="Bit '+j+' is '+bit+(j===signal?', reset signal here':'')+'"><span class="power">'+power+'</span><b class="'+(bit==='1'?'on':'')+'">'+bit+'</b><span class="flag '+(j===signal?'hot':'')+'"><i></i></span></div>');
+  }
+  rack.innerHTML=html.join('');
+  const take=signal<0?'No signal yet. It enters the leftmost bit at state '+short(n-BigInt(k))+'.':
+    signal===0?'The signal is at the rightmost bit. The next extraction resets the counter.':
+    'The signal moves one slot right per extraction. Reset in '+(signal+1)+' steps.';
+  el('signal').textContent=(k>visible?'Showing '+visible+' of '+fmt(k)+' bits. ':'')+take;
+}
+function parseOrNull(raw){try{return parseNumber(raw)}catch(e){return null}}
+function lock(b){
+  working=b;document.querySelectorAll('button,input').forEach(e=>e.disabled=b);
+}
+function act(fn){
+  return async e=>{
+    e.preventDefault();
+    if(working)return;
+    el('problem').textContent='';
+    lock(true);
+    try{await fn(e)}catch(err){el('problem').textContent=err.message}
+    finally{lock(false)}
+  };
+}
+function jump(period,from){
+  const result=make(period,from);
+  n=period;x=position=from;steps=0n;initial=zip=result;
+  show('Built state '+short(x)+'. Ready to extract.');
+}
+el('params').onsubmit=act(()=>jump(parseNumber(el('n').value),parseNumber(el('x').value)));
+document.querySelectorAll('[data-n]').forEach(node=>{
+  node.onclick=act(()=>{el('n').value=node.dataset.n;jump(parseNumber(node.dataset.n),0n)});
+});
+el('step').onclick=act(async()=>{
+  const output=await unzip(zip);
+  const expected=(x+1n)%n;
+  const seen=readWires(output).value;
+  if(seen!==expected)throw Error('Unexpected counter value.');
+  const returned=seen===position;
+  if(returned&&!initial.every((b,i)=>b===output[i]))throw Error('The starting bytes did not match.');
+  x=seen;zip=output;steps++;
+  show(returned?'Exact return after '+fmt(steps)+' extraction'+(steps===1n?'':'s')+'. All '+fmt(zip.length)+' bytes match.':
+       'Extraction '+fmt(steps)+' complete. The CRC and counter both match.');
+});
+el('last').onclick=act(()=>jump(n,n-1n));
+el('zero').onclick=act(()=>jump(n,0n));
+el('near').onclick=act(()=>jump(n,n-BigInt(bitWidth(n))));
+el('save').onclick=act(()=>{
+  const url=URL.createObjectURL(new Blob([zip],{type:'application/zip'}));
+  const a=document.createElement('a'); a.href=url;
+  a.download=n.toString().length<26?'orbit-'+n+'-state-'+x+'.zip':'orbit-'+bitWidth(n)+'bit.zip';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+});
+jump(7n,0n);
+window.addEventListener('resize',()=>displayBits(readWires(zip)));
+</script>
+</body>
+</html>

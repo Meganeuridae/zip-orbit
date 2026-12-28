@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+*.zip
+*.Zip
+verify-orbit
+.venv/
+.ruff_cache/
